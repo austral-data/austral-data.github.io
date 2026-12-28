@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Austral Data — LATAM Real Estate Scrapers & Structured Data APIs</title>
+  <meta name="description" content="Fast, lightweight HTTP real estate scrapers for Argentina, Mexico, Brazil, and Chile on Apify. 256 MB RAM, clean normalized schemas, auto price/m², ready for Python, n8n, Make, and MCP AI agents." />
+  <meta property="og:title" content="Austral Data — LATAM Real Estate Data, Ready to Use" />
+  <meta property="og:description" content="5 lightweight HTTP real estate scrapers for Zonaprop, Argenprop, Inmuebles24, Imovelweb & Mercado Libre / PortalInmobiliario. From $2 / 1,000 listings." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-elevated: #0d1424;
+      --bg-card: #111a2e;
+      --bg-card-hover: #16223b;
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(56, 189, 248, 0.35);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --green: #34d399;
+      --amber: #fbbf24;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --max-w: 1120px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(56, 189, 248, 0.15), transparent),
+        radial-gradient(ellipse 50% 40% at 85% 20%, rgba(129, 140, 248, 0.08), transparent);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(7, 11, 20, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 66px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.2));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: grid;
+      place-items: center;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .lang-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #040914;
+      box-shadow: 0 6px 24px rgba(56, 189, 248, 0.22);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 28px rgba(56, 189, 248, 0.34);
+    }
+
+    .btn-secondary {
+      background: var(--bg-card);
+      border-color: var(--border);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+    }
+
+    .btn-sm {
+      padding: 7px 13px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 72px 0 48px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      padding: 5px 14px;
+      border-radius: 999px;
+      margin-bottom: 22px;
+    }
+
+    .badge-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    h1 {
+      font-size: clamp(2.1rem, 5vw, 3.45rem);
+      font-weight: 800;
+      letter-spacing: -0.035em;
+      line-height: 1.12;
+      max-width: 820px;
+      margin: 0 auto 18px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #f8fafc 20%, #38bdf8 65%, #818cf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 1.08rem;
+      color: var(--text-muted);
+      max-width: 660px;
+      margin: 0 auto 30px;
+    }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 48px;
+    }
+
+    /* Metrics Strip */
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: left;
+    }
+
+    .metric-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .metric-val span { color: var(--accent); }
+
+    .metric-label {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Sections */
+    section { padding: 56px 0; }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+
+    h2 {
+      font-size: clamp(1.5rem, 3vw, 2.05rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      max-width: 600px;
+      margin-top: 6px;
+    }
+
+    /* Filter Pills */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover { color: var(--text); border-color: var(--border-strong); }
+
+    .filter-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Actor Cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+
+    .card.hidden { display: none; }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 4px;
+    }
+
+    .card-slug {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--text-dim);
+    }
+
+    .pill-country {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(129, 140, 248, 0.14);
+      border: 1px solid rgba(129, 140, 248, 0.3);
+      color: #c7d2fe;
+      white-space: nowrap;
+    }
+
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .price-tag {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    /* Features / Why HTTP */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .feature-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .feature-icon {
+      font-size: 1.35rem;
+      margin-bottom: 10px;
+    }
+
+    .feature-box h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .feature-box p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Sample Output Table */
+    .table-wrap {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .table-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 18px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+
+    .run-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .run-stats strong { color: var(--green); }
+
+    .table-scroll { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      text-align: left;
+    }
+
+    th {
+      padding: 12px 16px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.55);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    tr:hover td { background: rgba(56, 189, 248, 0.04); }
+
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; }
+    .text-green { color: var(--green); font-weight: 600; }
+    .text-accent { color: var(--accent); font-weight: 600; }
+    .text-dim { color: var(--text-dim); }
+
+    /* Code Builder */
+    .code-panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .code-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .code-tabs {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      padding: 5px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
+    }
+
+    pre {
+      padding: 20px;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.83rem;
+      line-height: 1.65;
+      color: #e2e8f0;
+    }
+
+    /* FAQ */
+    .faq-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    details {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px 20px;
+    }
+
+    details[open] { border-color: var(--border-strong); }
+
+    summary {
+      font-weight: 600;
+      font-size: 0.96rem;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    summary::after {
+      content: '+';
+      font-size: 1.2rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    details[open] summary::after { content: '−'; }
+
+    details p {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Custom Scraper CTA */
+    .cta-box {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(99, 102, 241, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 18px;
+      padding: 40px 28px;
+      text-align: center;
+    }
+
+    .cta-box h2 { margin-bottom: 10px; }
+    .cta-box p {
+      color: var(--text-muted);
+      max-width: 580px;
+      margin: 0 auto 24px;
+      font-size: 0.98rem;
+    }
+
+    .cta-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 44px;
+      margin-top: 32px;
+      font-size: 0.84rem;
+      color: var(--text-dim);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+
+    .footer-links a:hover { color: var(--text); }
+
+    @media (max-width: 860px) {
+      .nav-links { display: none; }
+      .metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 520px) {
+      .metrics { grid-template-columns: 1fr; }
+      .hero { padding-top: 48px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round"/>
+            <circle cx="12" cy="12" r="2.2" fill="#818cf8"/>
+          </svg>
+        </span>
+        <span>Austral Data</span>
+      </a>
+
+      <nav class="nav-links">
+        <a href="#actors" data-i18n="nav_actors">Scrapers</a>
+        <a href="#sample" data-i18n="nav_sample">Sample Data</a>
+        <a href="#quickstart" data-i18n="nav_code">API &amp; Code</a>
+        <a href="#faq" data-i18n="nav_faq">FAQ</a>
+        <a href="#custom" data-i18n="nav_custom">Custom</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="lang-toggle" role="group" aria-label="Language switcher">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="es">ES</button>
+        </div>
+        <a href="https://apify.com/austral_data" target="_blank" rel="noopener" class="btn btn-primary btn-sm" data-i18n="nav_cta">Open on Apify ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container">
+        <div class="badge">
+          <span class="badge-dot"></span>
+          <span data-i18n="hero_badge">5 Live Apify Actors · Argentina, Mexico, Brazil &amp; Chile</span>
+        </div>
+
+        <h1>
+          <span class="gradient-text" data-i18n="hero_title">LATAM real estate data, ready to use.</span>
+        </h1>
+
+        <p class="hero-sub" data-i18n="hero_sub">
+          Lightweight HTTP scrapers and structured data APIs for Latin America's top property portals. Built for 256 MB RAM, clean normalized fields, and zero browser overhead.
+        </p>
+
+        <div class="hero-ctas">
+          <a href="https://apify.com/austral_data" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="hero_btn_primary">Browse Catalog on Apify ↗</a>
+          <a href="#quickstart" class="btn btn-secondary" data-i18n="hero_btn_secondary">Copy Python / cURL Snippet</a>
+        </div>
+
+        <!-- Metrics -->
+        <div class="metrics">
+          <div>
+            <div class="metric-val">5 <span>Actors</span></div>
+            <div class="metric-label" data-i18n="m_actors">Public scrapers on Apify Store</div>
+          </div>
+          <div>
+            <div class="metric-val">4 <span>Countries</span></div>
+            <div class="metric-label" data-i18n="m_countries">AR · MX · BR · CL coverage</div>
+          </div>
+          <div>
+            <div class="metric-val">256 <span>MB</span></div>
+            <div class="metric-label" data-i18n="m_ram">Pure HTTP + TLS (no Playwright)</div>
+          </div>
+          <div>
+            <div class="metric-val">12 <span>Tasks</span></div>
+            <div class="metric-label" data-i18n="m_tasks">1-click cities (sale &amp; rent)</div>
+          </div>
+          <div>
+            <div class="metric-val"><span>$2–$3</span> / 1k</div>
+            <div class="metric-label" data-i18n="m_price">Pay-per-event, no subscription</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Actors Catalog -->
+    <section id="actors">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" data-i18n="cat_eyebrow">Catalog</div>
+            <h2 data-i18n="cat_title">5 Production Real Estate Scrapers</h2>
+            <p class="section-desc" data-i18n="cat_desc">Filter by country and launch directly on Apify Store with built-in public tasks for major cities.</p>
+          </div>
+          <div class="filters" role="group" aria-label="Filter by country">
+            <button class="filter-btn active" data-filter="all" data-i18n="f_all">All (5)</button>
+            <button class="filter-btn" data-filter="AR">🇦🇷 Argentina</button>
+            <button class="filter-btn" data-filter="MX">🇲🇽 Mexico</button>
+            <button class="filter-btn" data-filter="BR">🇧🇷 Brazil</button>
+            <button class="filter-btn" data-filter="CL">🇨🇱 Chile</button>
+          </div>
+        </div>
+
+        <div class="cards-grid">
+          <!-- Zonaprop -->
+          <article class="card" data-countries="AR">
+            <div>
+              <div class="card-top">
+                <div>
+                  <div class="card-title">Zonaprop Real Estate Scraper</div>
+                  <div class="card-slug">austral_data/zonaprop-real-estate-scraper</div>
+                </div>
+                <span class="pill-country">🇦🇷 AR</span>
+              </div>
+              <p class="card-desc" style="margin-top:12px;" data-i18n="desc_zonaprop">
+                Pure HTTP + Chrome TLS impersonation for Zonaprop Argentina. Extracts normalized USD/ARS prices, expensas, covered vs. total m², auto price/m², and agency info in ~20s.
+              </p>
+              <div class="tags" style="margin-top:14px;">
+                <span class="tag">256 MB RAM</span>
+                <span class="tag">price_per_m2</span>
+                <span class="tag">expensas</span>
+                <span class="tag">Buenos Aires tasks</span>
+              </div>
+            </div>
+            <div class="card-footer">
+              <span class="price-tag" data-i18n="price_ppe_3">Pay-per-event · Apify</span>
+              <a href="https://apify.com/austral_data/zonaprop-real-estate-scraper" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" data-i18n="run_btn">Run on Apify ↗</a>
+            </div>
+          </article>
+
+          <!-- Argenprop -->
+          <article class="card" data-countries="AR">
+            <div>
+              <div class="card-top">
+                <div>
+                  <div class="card-title">Argenprop Scraper</div>
+                  <div class="card-slug">austral_data/argenprop-scraper</div>
+                </div>
+                <span class="pill-country">🇦🇷 AR</span>
+              </div>
+              <p class="card-desc" style="margin-top:12px;" data-i18n="desc_argenprop">
+                Budget-friendly scraper for Argenprop Argentina. Extracts USD/ARS prices, expensas, m², auto price/m², property age, full descriptions, and listing IDs.
+              </p>
+              <div class="tags" style="margin-top:14px;">
+                <span class="tag">Low compute</span>
+                <span class="tag">price_per_m2</span>
+                <span class="tag">property_age</span>
+                <span class="tag">USD / ARS</span>
+              </div>
+            </div>
+            <div class="card-footer">
+              <span class="price-tag">$2.00 / 1,000 listings</span>
+              <a href="https://apify.com/austral_data/argenprop-scraper" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" data-i18n="run_btn">Run on Apify ↗</a>
+            </div>
+          </article>
+
+          <!-- Inmuebles24 -->
+          <article class="card" data-countries="MX">
+            <div>
+              <div class="card-top">
+                <div>
+                  <div class="card-title">Inmuebles24 Real Estate Scraper</div>
+                  <div class="card-slug">austral_data/inmuebles24-real-estate-scraper</div>
+                </div>
+                <span class="pill-country">🇲🇽 MX</span>
+              </div>
+              <p class="card-desc" style="margin-top:12px;" data-i18n="desc_inmuebles24">
+                Fast HTTP scraper for Inmuebles24 Mexico (CDMX, Monterrey &amp; nationwide). Clean MXN/USD prices, maintenance fees, covered/total m², and calculated price/m².
+              </p>
+              <div class="tags" style="margin-top:14px;">
+                <span class="tag">256 MB RAM</span>
+                <span class="tag">MXN / USD</span>
+                <span class="tag">CDMX &amp; Monterrey</span>
+              </div>
+            </div>
+            <div class="card-footer">
+              <span class="price-tag" data-i18n="price_ppe_3">Pay-per-event · Apify</span>
+              <a href="https://apify.com/austral_data/inmuebles24-real-estate-scraper" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" data-i18n="run_btn">Run on Apify ↗</a>
+            </div>
+          </article>
+
+          <!-- Imovelweb -->
+          <article class="card" data-countries="BR">
+            <div>
+              <div class="card-top">
+                <div>
+                  <div class="card-title">Imovelweb Real Estate Scraper</div>
+                  <div class="card-slug">austral_data/imovelweb-real-estate-scraper</div>
+                </div>
+                <span class="pill-country">🇧🇷 BR</span>
+              </div>
+              <p class="card-desc" style="margin-top:12px;" data-i18n="desc_imovelweb">
+                Fast HTTP scraper for Imovelweb Brazil (São Paulo, Rio de Janeiro &amp; more). Extracts R$ prices, condomínio fees, m², price/m², bedrooms, and agency info on 256 MB RAM.
+              </p>
+              <div class="tags" style="margin-top:14px;">
+                <span class="tag">256 MB RAM</span>
+                <span class="tag">BRL (R$)</span>
+                <span class="tag">condomínio</span>
+                <span class="tag">SP &amp; Rio tasks</span>
+              </div>
+            </div>
+            <div class="card-footer">
+              <span class="price-tag" data-i18n="price_ppe_3">Pay-per-event · Apify</span>
+              <a href="https://apify.com/austral_data/imovelweb-real-estate-scraper" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" data-i18n="run_btn">Run on Apify ↗</a>
+            </div>
+          </article>
+
+          <!-- Mercado Libre -->
+          <article class="card" data-countries="AR MX CL">
+            <div>
+              <div class="card-top">
+                <div>
+                  <div class="card-title">Mercado Libre &amp; PortalInmobiliario</div>
+                  <div class="card-slug">austral_data/mercadolibre-real-estate-scraper</div>
+                </div>
+                <span class="pill-country">🇦🇷 🇲🇽 🇨🇱</span>
+              </div>
+              <p class="card-desc" style="margin-top:12px;" data-i18n="desc_ml">
+                Multi-country HTTP scraper for Mercado Libre Inmuebles (AR, MX) &amp; PortalInmobiliario (CL). Handles soft-blocks and web-risk-verification with automatic proxy rotation.
+              </p>
+              <div class="tags" style="margin-top:14px;">
+                <span class="tag">256 MB RAM</span>
+                <span class="tag">Auto Proxy</span>
+                <span class="tag">UF / CLP / USD</span>
+                <span class="tag">Santiago tasks</span>
+              </div>
+            </div>
+            <div class="card-footer">
+              <span class="price-tag">$3.00 / 1,000 listings</span>
+              <a href="https://apify.com/austral_data/mercadolibre-real-estate-scraper" target="_blank" rel="noopener" class="btn btn-secondary btn-sm" data-i18n="run_btn">Run on Apify ↗</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why Austral Data -->
+    <section>
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" data-i18n="why_eyebrow">Engineering</div>
+            <h2 data-i18n="why_title">Built for speed, low compute, and clean downstream data</h2>
+          </div>
+        </div>
+
+        <div class="features-grid">
+          <div class="feature-box">
+            <div class="feature-icon">⚡</div>
+            <h3 data-i18n="feat1_t">Pure HTTP + TLS Fingerprinting</h3>
+            <p data-i18n="feat1_d">Core scrapers run smoothly on 256 MB RAM (4–25s per run) with Chrome TLS impersonation — no heavy headless browsers burning your credits.</p>
+          </div>
+          <div class="feature-box">
+            <div class="feature-icon">📊</div>
+            <h3 data-i18n="feat2_t">Analysis-Ready Schemas</h3>
+            <p data-i18n="feat2_d">Consistent fields across portals: normalized currency, auto-calculated price_per_m2, expensas/condomínio, covered vs. total m², and layout counts.</p>
+          </div>
+          <div class="feature-box">
+            <div class="feature-icon">🛡️</div>
+            <h3 data-i18n="feat3_t">Smart Block &amp; Proxy Handling</h3>
+            <p data-i18n="feat3_d">Automatic proxy rotation on soft-blocks and CAPTCHA walls (including PortalInmobiliario's web-risk-verification).</p>
+          </div>
+          <div class="feature-box">
+            <div class="feature-icon">🤖</div>
+            <h3 data-i18n="feat4_t">API, Automation &amp; AI Agents</h3>
+            <p data-i18n="feat4_d">Export directly to JSON, CSV, or Excel, or plug into Python pipelines, n8n, Make, Zapier, and MCP-powered AI agents.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Real Sample Output -->
+    <section id="sample">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" data-i18n="sample_eyebrow">Real Output</div>
+            <h2 data-i18n="sample_title">See what you actually get — no messy HTML</h2>
+            <p class="section-desc" data-i18n="sample_desc">Actual rows from a live Zonaprop Buenos Aires run on Apify (256 MB RAM container).</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-bar">
+            <span class="mono" style="color:var(--accent);">austral_data/zonaprop-real-estate-scraper</span>
+            <div class="run-stats">
+              <span>Status: <strong>Succeeded (30 items)</strong></span>
+              <span>Duration: <strong>20s</strong></span>
+              <span>Avg RAM: <strong>73.5 MB</strong></span>
+              <span>Compute: <strong>$0.002</strong></span>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Operation</th>
+                  <th>Price</th>
+                  <th>Currency</th>
+                  <th>Expenses</th>
+                  <th>Covered m²</th>
+                  <th>Total m²</th>
+                  <th>Price / m²</th>
+                  <th>Rooms</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Venta Departamento 3 Ambientes...</td>
+                  <td>Venta</td>
+                  <td class="mono text-green">261,650</td>
+                  <td class="mono">USD</td>
+                  <td class="mono text-dim">null</td>
+                  <td class="mono">73</td>
+                  <td class="mono">90</td>
+                  <td class="mono text-accent">3,584.25</td>
+                  <td class="mono">3</td>
+                </tr>
+                <tr>
+                  <td>Venta! Duplex en El Corazón de Caballito!</td>
+                  <td>Venta</td>
+                  <td class="mono text-green">175,500</td>
+                  <td class="mono">USD</td>
+                  <td class="mono">124,755</td>
+                  <td class="mono">56</td>
+                  <td class="mono">61</td>
+                  <td class="mono text-accent">3,133.93</td>
+                  <td class="mono">2</td>
+                </tr>
+                <tr>
+                  <td>Departamento Monoambiente Divisible</td>
+                  <td>Venta</td>
+                  <td class="mono text-green">140,000</td>
+                  <td class="mono">USD</td>
+                  <td class="mono">0</td>
+                  <td class="mono">40</td>
+                  <td class="mono">46</td>
+                  <td class="mono text-accent">3,500.00</td>
+                  <td class="mono">1</td>
+                </tr>
+                <tr>
+                  <td>2 Ambientes con Patio, Ideal Para...</td>
+                  <td>Venta</td>
+                  <td class="mono text-green">85,000</td>
+                  <td class="mono">USD</td>
+                  <td class="mono">0</td>
+                  <td class="mono">41</td>
+                  <td class="mono">44</td>
+                  <td class="mono text-accent">2,073.17</td>
+                  <td class="mono">2</td>
+                </tr>
+                <tr>
+                  <td>Venta Departamento 4 Ambientes...</td>
+                  <td>Venta</td>
+                  <td class="mono text-green">191,500</td>
+                  <td class="mono">USD</td>
+                  <td class="mono">500,000</td>
+                  <td class="mono">114</td>
+                  <td class="mono">122</td>
+                  <td class="mono text-accent">1,679.82</td>
+                  <td class="mono">4</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Code Builder -->
+    <section id="quickstart">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow" data-i18n="code_eyebrow">Quickstart</div>
+            <h2 data-i18n="code_title">Call any scraper in seconds</h2>
+            <p class="section-desc" data-i18n="code_desc">Pick an Actor and copy a ready-to-run snippet for Python, cURL, or Apify MCP.</p>
+          </div>
+        </div>
+
+        <div class="code-panel">
+          <div class="code-controls">
+            <div class="select-wrap">
+              <label for="actorSelect" style="font-size:0.82rem;color:var(--text-muted);" data-i18n="code_actor_label">Actor:</label>
+              <select id="actorSelect">
+                <option value="zonaprop">Zonaprop (Argentina)</option>
+                <option value="argenprop">Argenprop (Argentina)</option>
+                <option value="inmuebles24">Inmuebles24 (Mexico)</option>
+                <option value="imovelweb">Imovelweb (Brazil)</option>
+                <option value="mercadolibre">Mercado Libre / PortalInmobiliario (AR, MX, CL)</option>
+              </select>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <div class="code-tabs" role="tablist">
+                <button class="tab-btn active" data-tab="python">Python</button>
+                <button class="tab-btn" data-tab="curl">cURL</button>
+                <button class="tab-btn" data-tab="mcp">MCP / AI</button>
+              </div>
+              <button id="copyBtn" class="btn btn-secondary btn-sm" data-i18n="copy_btn">Copy</button>
+            </div>
+          </div>
+          <pre><code id="codeOutput"></code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">FAQ</div>
+            <h2 data-i18n="faq_title">Before you start</h2>
+          </div>
+        </div>
+
+        <div class="faq-list">
+          <details open>
+            <summary data-i18n="faq1_q">How do I test a scraper for free?</summary>
+            <p data-i18n="faq1_a">Click any "Run on Apify" button above. Apify's free tier includes monthly platform credits — more than enough to run our 12 pre-configured city tasks and inspect real datasets before paying anything.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq2_q">How does pricing work?</summary>
+            <p data-i18n="faq2_a">All Actors use Apify's transparent pay-per-event model (from $2–$3 per 1,000 listings) with no fixed monthly subscription. You can also set a hard maximum spend per run in Apify Console.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq3_q">Why does 256 MB RAM matter?</summary>
+            <p data-i18n="faq3_a">Headless browser scrapers (Playwright/Puppeteer) usually require 2–4 GB RAM and take minutes per run. By using pure HTTP requests with Chrome TLS fingerprinting, Austral Data keeps your platform compute costs near zero.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq4_q">Can I connect this to n8n, Make, or AI agents?</summary>
+            <p data-i18n="faq4_a">Yes. Every Actor exposes a standard REST API, native Apify integrations for n8n, Make, and Zapier, and can be called directly as a tool from AI agents via Apify's MCP server.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Custom Scraper CTA -->
+    <section id="custom">
+      <div class="container">
+        <div class="cta-box">
+          <div class="eyebrow" data-i18n="cta_eyebrow">Custom Data &amp; Scrapers</div>
+          <h2 data-i18n="cta_title">Need a LATAM portal or city that isn't listed?</h2>
+          <p data-i18n="cta_desc">
+            I build lightweight, production-ready scrapers and recurring data feeds for PropTech teams, analysts, and real estate investors. Send me the target site and the fields you need — I'll reply with a quick feasibility check and sample.
+          </p>
+          <div class="cta-actions">
+            <a href="mailto:cristianmanjarres7@gmail.com?subject=Austral%20Data%20%E2%80%94%20Custom%20Scraper%20Request" class="btn btn-primary" data-i18n="cta_email">Email cristianmanjarres7@gmail.com</a>
+            <a href="https://www.linkedin.com/in/cristian-manjarres/" target="_blank" rel="noopener" class="btn btn-secondary" data-i18n="cta_linkedin">Connect on LinkedIn ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong style="color:var(--text);">Austral Data</strong> · <span data-i18n="footer_by">Built by Cristian Manjarrés</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://apify.com/austral_data" target="_blank" rel="noopener">Apify Store</a>
+        <a href="https://github.com/cristianmanjarres7" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://www.linkedin.com/in/cristian-manjarres/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="mailto:cristianmanjarres7@gmail.com">Email</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const translations = {
+      en: {
+        nav_actors: "Scrapers",
+        nav_sample: "Sample Data",
+        nav_code: "API & Code",
+        nav_faq: "FAQ",
+        nav_custom: "Custom",
+        nav_cta: "Open on Apify ↗",
+        hero_badge: "5 Live Apify Actors · Argentina, Mexico, Brazil & Chile",
+        hero_title: "LATAM real estate data, ready to use.",
+        hero_sub: "Lightweight HTTP scrapers and structured data APIs for Latin America's top property portals. Built for 256 MB RAM, clean normalized fields, and zero browser overhead.",
+        hero_btn_primary: "Browse Catalog on Apify ↗",
+        hero_btn_secondary: "Copy Python / cURL Snippet",
+        m_actors: "Public scrapers on Apify Store",
+        m_countries: "AR · MX · BR · CL coverage",
+        m_ram: "Pure HTTP + TLS (no Playwright)",
+        m_tasks: "1-click cities (sale & rent)",
+        m_price: "Pay-per-event, no subscription",
+        cat_eyebrow: "Catalog",
+        cat_title: "5 Production Real Estate Scrapers",
+        cat_desc: "Filter by country and launch directly on Apify Store with built-in public tasks for major cities.",
+        f_all: "All (5)",
+        desc_zonaprop: "Pure HTTP + Chrome TLS impersonation for Zonaprop Argentina. Extracts normalized USD/ARS prices, expensas, covered vs. total m², auto price/m², and agency info in ~20s.",
+        desc_argenprop: "Budget-friendly scraper for Argenprop Argentina. Extracts USD/ARS prices, expensas, m², auto price/m², property age, full descriptions, and listing IDs.",
+        desc_inmuebles24: "Fast HTTP scraper for Inmuebles24 Mexico (CDMX, Monterrey & nationwide). Clean MXN/USD prices, maintenance fees, covered/total m², and calculated price/m².",
+        desc_imovelweb: "Fast HTTP scraper for Imovelweb Brazil (São Paulo, Rio de Janeiro & more). Extracts R$ prices, condomínio fees, m², price/m², bedrooms, and agency info on 256 MB RAM.",
+        desc_ml: "Multi-country HTTP scraper for Mercado Libre Inmuebles (AR, MX) & PortalInmobiliario (CL). Handles soft-blocks and web-risk-verification with automatic proxy rotation.",
+        price_ppe_3: "Pay-per-event · Apify",
+        run_btn: "Run on Apify ↗",
+        why_eyebrow: "Engineering",
+        why_title: "Built for speed, low compute, and clean downstream data",
+        feat1_t: "Pure HTTP + TLS Fingerprinting",
+        feat1_d: "Core scrapers run smoothly on 256 MB RAM (4–25s per run) with Chrome TLS impersonation — no heavy headless browsers burning your credits.",
+        feat2_t: "Analysis-Ready Schemas",
+        feat2_d: "Consistent fields across portals: normalized currency, auto-calculated price_per_m2, expensas/condomínio, covered vs. total m², and layout counts.",
+        feat3_t: "Smart Block & Proxy Handling",
+        feat3_d: "Automatic proxy rotation on soft-blocks and CAPTCHA walls (including PortalInmobiliario's web-risk-verification).",
+        feat4_t: "API, Automation & AI Agents",
+        feat4_d: "Export directly to JSON, CSV, or Excel, or plug into Python pipelines, n8n, Make, Zapier, and MCP-powered AI agents.",
+        sample_eyebrow: "Real Output",
+        sample_title: "See what you actually get — no messy HTML",
+        sample_desc: "Actual rows from a live Zonaprop Buenos Aires run on Apify (256 MB RAM container).",
+        code_eyebrow: "Quickstart",
+        code_title: "Call any scraper in seconds",
+        code_desc: "Pick an Actor and copy a ready-to-run snippet for Python, cURL, or Apify MCP.",
+        code_actor_label: "Actor:",
+        copy_btn: "Copy",
+        copied_btn: "Copied ✓",
+        faq_title: "Before you start",
+        faq1_q: "How do I test a scraper for free?",
+        faq1_a: "Click any \"Run on Apify\" button above. Apify's free tier includes monthly platform credits — more than enough to run our 12 pre-configured city tasks and inspect real datasets before paying anything.",
+        faq2_q: "How does pricing work?",
+        faq2_a: "All Actors use Apify's transparent pay-per-event model (from $2–$3 per 1,000 listings) with no fixed monthly subscription. You can also set a hard maximum spend per run in Apify Console.",
+        faq3_q: "Why does 256 MB RAM matter?",
+        faq3_a: "Headless browser scrapers (Playwright/Puppeteer) usually require 2–4 GB RAM and take minutes per run. By using pure HTTP requests with Chrome TLS fingerprinting, Austral Data keeps your platform compute costs near zero.",
+        faq4_q: "Can I connect this to n8n, Make, or AI agents?",
+        faq4_a: "Yes. Every Actor exposes a standard REST API, native Apify integrations for n8n, Make, and Zapier, and can be called directly as a tool from AI agents via Apify's MCP server.",
+        cta_eyebrow: "Custom Data & Scrapers",
+        cta_title: "Need a LATAM portal or city that isn't listed?",
+        cta_desc: "I build lightweight, production-ready scrapers and recurring data feeds for PropTech teams, analysts, and real estate investors. Send me the target site and the fields you need — I'll reply with a quick feasibility check and sample.",
+        cta_email: "Email cristianmanjarres7@gmail.com",
+        cta_linkedin: "Connect on LinkedIn ↗",
+        footer_by: "Built by Cristian Manjarrés"
+      },
+      es: {
+        nav_actors: "Scrapers",
+        nav_sample: "Datos reales",
+        nav_code: "API y Código",
+        nav_faq: "Preguntas",
+        nav_custom: "A medida",
+        nav_cta: "Abrir en Apify ↗",
+        hero_badge: "5 Actors en producción · Argentina, México, Brasil y Chile",
+        hero_title: "Datos inmobiliarios de LATAM, listos para usar.",
+        hero_sub: "Scrapers HTTP livianos y APIs de datos estructurados para los principales portales inmobiliarios de Latinoamérica. Corren en 256 MB de RAM, con campos normalizados y sin navegadores pesados.",
+        hero_btn_primary: "Ver catálogo en Apify ↗",
+        hero_btn_secondary: "Copiar código Python / cURL",
+        m_actors: "Scrapers públicos en Apify Store",
+        m_countries: "Cobertura en AR · MX · BR · CL",
+        m_ram: "HTTP puro + TLS (sin Playwright)",
+        m_tasks: "Ciudades listas en 1 clic (venta y alquiler)",
+        m_price: "Pago por resultado, sin suscripción",
+        cat_eyebrow: "Catálogo",
+        cat_title: "5 Scrapers Inmobiliarios en Producción",
+        cat_desc: "Filtrá por país y probalos directo en Apify Store con tareas públicas listas para las principales ciudades.",
+        f_all: "Todos (5)",
+        desc_zonaprop: "HTTP puro + TLS fingerprinting para Zonaprop Argentina. Extrae precios en USD/ARS, expensas, m² cubiertos y totales, precio/m² automático e inmobiliaria en ~20s.",
+        desc_argenprop: "Scraper económico para Argenprop Argentina. Extrae precios USD/ARS, expensas, m², precio/m² automático, antigüedad, descripciones e IDs.",
+        desc_inmuebles24: "Scraper HTTP rápido para Inmuebles24 México (CDMX, Monterrey y todo el país). Precios MXN/USD, mantenimiento, m² cubiertos/totales y precio/m².",
+        desc_imovelweb: "Scraper HTTP rápido para Imovelweb Brasil (São Paulo, Río de Janeiro y más). Extrae precios en R$, condomínio, m², precio/m², dormitorios e inmobiliaria en 256 MB RAM.",
+        desc_ml: "Scraper HTTP multipaís para Mercado Libre Inmuebles (AR, MX) y PortalInmobiliario (CL). Maneja bloqueos y web-risk-verification con rotación automática de proxies.",
+        price_ppe_3: "Pago por resultado · Apify",
+        run_btn: "Probar en Apify ↗",
+        why_eyebrow: "Arquitectura",
+        why_title: "Pensados para velocidad, bajo cómputo y datos limpios",
+        feat1_t: "HTTP Puro + TLS Fingerprinting",
+        feat1_d: "Los scrapers principales corren en 256 MB de RAM (4–25s por ejecución) imitando TLS de Chrome — sin navegadores headless quemando tus créditos.",
+        feat2_t: "Esquemas listos para analizar",
+        feat2_d: "Campos consistentes entre portales: moneda normalizada, price_per_m2 calculado automáticamente, expensas/condomínio, m² cubiertos vs. totales y ambientes.",
+        feat3_t: "Rotación inteligente de proxies",
+        feat3_d: "Manejo automático frente a bloqueos temporales y pantallas anti-bot (incluido web-risk-verification de PortalInmobiliario).",
+        feat4_t: "API, Automatización y Agentes IA",
+        feat4_d: "Descargá en JSON, CSV o Excel, o conectalo directo a pipelines en Python, n8n, Make, Zapier y agentes IA vía MCP.",
+        sample_eyebrow: "Muestra real",
+        sample_title: "Mirá los datos que recibís — sin HTML sucio",
+        sample_desc: "Filas reales de una ejecución en vivo de Zonaprop Buenos Aires en Apify (contenedor de 256 MB RAM).",
+        code_eyebrow: "Inicio rápido",
+        code_title: "Llamá cualquier scraper en segundos",
+        code_desc: "Elegí un Actor y copiá el snippet listo para correr en Python, cURL o Apify MCP.",
+        code_actor_label: "Actor:",
+        copy_btn: "Copiar",
+        copied_btn: "Copiado ✓",
+        faq_title: "Preguntas frecuentes",
+        faq1_q: "¿Cómo pruebo un scraper gratis?",
+        faq1_a: "Tocá cualquier botón de \"Probar en Apify\". El plan gratuito de Apify incluye crédito mensual de plataforma, suficiente para correr las 12 tareas públicas y revisar datos reales sin pagar nada.",
+        faq2_q: "¿Cómo funciona el precio?",
+        faq2_a: "Todos los Actors usan el modelo transparente pay-per-event de Apify (desde $2–$3 USD cada 1,000 propiedades), sin abono fijo mensual. Además podés fijar un tope máximo de gasto por ejecución.",
+        faq3_q: "¿Por qué importa que corra en 256 MB de RAM?",
+        faq3_a: "Los scrapers con navegador headless (Playwright/Puppeteer) suelen pedir 2–4 GB de RAM y tardan minutos. Al usar HTTP puro con TLS fingerprinting, Austral Data reduce el costo de cómputo casi a cero.",
+        faq4_q: "¿Puedo conectarlo con n8n, Make o agentes de IA?",
+        faq4_a: "Sí. Cada Actor tiene su propia API REST, integraciones nativas de Apify con n8n, Make y Zapier, y puede usarse como herramienta desde agentes IA mediante el servidor MCP de Apify.",
+        cta_eyebrow: "Scrapers y Datos a Medida",
+        cta_title: "¿Necesitás otro portal o ciudad de LATAM?",
+        cta_desc: "Desarrollo scrapers livianos en producción y flujos de datos periódicos para PropTechs, analistas e inversores inmobiliarios. Escribime con el portal y los campos que necesitás y te paso viabilidad y una muestra.",
+        cta_email: "Escribir a cristianmanjarres7@gmail.com",
+        cta_linkedin: "Conectar en LinkedIn ↗",
+        footer_by: "Creado por Cristian Manjarrés"
+      }
+    };
+
+    const actorsMeta = {
+      zonaprop: {
+        id: "austral_data/zonaprop-real-estate-scraper",
+        sampleUrl: "https://www.zonaprop.com.ar/departamentos-venta-capital-federal.html"
+      },
+      argenprop: {
+        id: "austral_data/argenprop-scraper",
+        sampleUrl: "https://www.argenprop.com/departamentos/venta/capital-federal"
+      },
+      inmuebles24: {
+        id: "austral_data/inmuebles24-real-estate-scraper",
+        sampleUrl: "https://www.inmuebles24.com/departamentos-en-venta-en-distrito-federal.html"
+      },
+      imovelweb: {
+        id: "austral_data/imovelweb-real-estate-scraper",
+        sampleUrl: "https://www.imovelweb.com.br/apartamentos-venda-sao-paulo-sp.html"
+      },
+      mercadolibre: {
+        id: "austral_data/mercadolibre-real-estate-scraper",
+        sampleUrl: "https://www.portalinmobiliario.com/venta/departamento/metropolitana"
+      }
+    };
+
+    let currentLang = localStorage.getItem("austral_lang") || (navigator.language.startsWith("es") ? "es" : "en");
+    let currentTab = "python";
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem("austral_lang", lang);
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (translations[lang][key]) el.textContent = translations[lang][key];
+      });
+      document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.lang === lang);
+      });
+    }
+
+    function renderCode() {
+      const key = document.getElementById("actorSelect").value;
+      const actor = actorsMeta[key];
+      const out = document.getElementById("codeOutput");
+      const actorApiId = actor.id.replace("/", "~");
+
+      if (currentTab === "python") {
+        out.textContent = `from apify_client import ApifyClient
+
+client = ApifyClient("YOUR_APIFY_TOKEN")
+
+run_input = {
+    "startUrls": [{"url": "${actor.sampleUrl}"}],
+    "maxItems": 30,
+}
+
+run = client.actor("${actor.id}").call(run_input=run_input)
+
+for item in client.dataset(run["defaultDatasetId"]).iterate_items():
+    print(item.get("title"), item.get("price"), item.get("currency"), item.get("price_per_m2"))`;
+      } else if (currentTab === "curl") {
+        out.textContent = `curl -X POST "https://api.apify.com/v2/acts/${actorApiId}/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN" \\
+  -H "Content-Type: application/json" \\
+  -d '{
+    "startUrls": [{"url": "${actor.sampleUrl}"}],
+    "maxItems": 30
+  }'`;
+      } else {
+        out.textContent = `// Connect Austral Data Actors to Claude, Cursor, or any MCP client via Apify MCP
+{
+  "mcpServers": {
+    "apify": {
+      "command": "npx",
+      "args": ["-y", "@apify/actors-mcp-server", "--actors", "${actor.id}"],
+      "env": {
+        "APIFY_TOKEN": "YOUR_APIFY_TOKEN"
+      }
+    }
+  }
+}`;
+      }
+    }
+
+    // Language toggle
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => applyLanguage(btn.dataset.lang));
+    });
+
+    // Country filter
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const filter = btn.dataset.filter;
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.querySelectorAll(".card").forEach(card => {
+          const countries = card.dataset.countries.split(" ");
+          card.classList.toggle("hidden", filter !== "all" && !countries.includes(filter));
+        });
+      });
+    });
+
+    // Code tabs & select
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        currentTab = btn.dataset.tab;
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderCode();
+      });
+    });
+
+    document.getElementById("actorSelect").addEventListener("change", renderCode);
+
+    // Copy button
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const text = document.getElementById("codeOutput").textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        const btn = document.getElementById("copyBtn");
+        btn.textContent = translations[currentLang].copied_btn;
+        setTimeout(() => { btn.textContent = translations[currentLang].copy_btn; }, 1800);
+      } catch (e) {}
+    });
+
+    // Init
+    applyLanguage(currentLang);
+    renderCode();
+  </script>
+</body>
+</html>
